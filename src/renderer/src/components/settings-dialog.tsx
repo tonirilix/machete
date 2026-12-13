@@ -18,6 +18,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { bridge, errorMessage, isDesktop, shortcutLabel } from '@/lib/bridge'
+import { recordedShortcut } from '@/lib/shortcut-recording'
 import type { SelectionAccess } from '../../../shared/bridge'
 
 interface Props {
@@ -139,21 +140,9 @@ export function SettingsDialog({
                   event.preventDefault()
                   event.stopPropagation()
                   if (event.key === 'Escape') return setRecording(false)
-                  if (['Meta', 'Control', 'Alt', 'Shift'].includes(event.key)) return
-                  if (!event.metaKey && !event.ctrlKey && !event.altKey) return
-                  const key =
-                    event.code === 'Space'
-                      ? 'Space'
-                      : event.key.length === 1
-                        ? event.key.toUpperCase()
-                        : event.key
-                  const modifiers = [
-                    event.metaKey && 'CommandOrControl',
-                    event.ctrlKey && !event.metaKey && 'Control',
-                    event.altKey && 'Alt',
-                    event.shiftKey && 'Shift',
-                  ].filter(Boolean)
-                  setPending([...modifiers, key].join('+'))
+                  const recorded = recordedShortcut(event)
+                  if (!recorded) return
+                  setPending(recorded)
                   setRecording(false)
                 }}
               >
